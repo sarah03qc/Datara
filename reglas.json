@@ -1,0 +1,14 @@
+{
+  "Peso para Edad": {
+    "Normal": "No"
+  },
+  "Peso para Talla": {
+    "Normal": "No"
+  },
+  "Talla para Edad": {
+    "Normal": "No"
+  },
+  "IMC para Peso": {
+    "Normal": "No"
+  }
+}

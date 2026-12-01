@@ -1,0 +1,7 @@
+*.xlsx
+*.xls*
+*.zip
+*.tmp
+__pycache__/
+.venv/
+privado/
