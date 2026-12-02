@@ -19,16 +19,18 @@ UMBRALES=(.70,.75,.80,.85,.90,.95)
 def particion(n):
     return int.from_bytes(hashlib.sha256(n.encode()).digest()[:4],"big")%10
 
-def evidencia(filas):
+def evidencia(filas, politica=None):
     grupos=defaultdict(list)
     for r in filas:
         grupos[r.nombre,r.fuente].append(r)
     nombres=defaultdict(list)
+    semivida = 15 if politica is None else 9
+    ultima_cohorte = max((r.periodo for r in filas), default=2025)
     for (nombre,fuente),grupo in grupos.items():
         # Promedio con mayor peso para años recientes dentro de la misma zona.
         m=f=oculto_m=oculto_f=0.
         for r in grupo:
-            peso=2**((r.periodo-2025)/15)
+            peso=2**((r.periodo-(2025 if politica is None else ultima_cohorte))/semivida)
             m+=peso*r.m
             f+=peso*r.f
             oculto_m+=peso*r.limite_m if not r.m else 0
@@ -39,19 +41,31 @@ def evidencia(filas):
         nombres[nombre].append((fuente,p,limite,m+f))
     dic={}
     objetivos={}
+    amplitud = defaultdict(int)
+    for _, fuente in grupos:
+        amplitud[fuente] += 1
     for n,zonas in nombres.items():
-        pesos=[(3 if s=="PR" else 1)*min(1,c/100) for s,p,l,c in zonas]
+        pesos=[((3 if s=="PR" else 1) if politica is None else politica[s])
+               *min(1,c/100) for s,p,l,c in zonas]
         media=lambda i:sum(peso*z[i] for peso,z in zip(pesos,zonas))/sum(pesos)
         dic[n]=media(2)
         if min(z[1] for z in zonas)<.35 and max(z[1] for z in zonas)>.65:
             dic[n]=.5
-        objetivos[n]=(media(1), min(5, math.log1p(sum(z[3] for z in zonas))))
+        soporte = min(5, math.log1p(sum(z[3] for z in zonas)))
+        if politica is not None:
+            if any(.15 <= p <= .85 and c >= 20 for _,p,_,c in zonas):
+                dic[n] = .5
+            # Balancea masa por fuente aun cuando una de ellas tiene más nombres.
+            soporte *= max(1000 * peso / amplitud[z[0]] for peso,z in zip(pesos,zonas))
+        objetivos[n] = (media(1), soporte)
     return dic,objetivos
 
-def calibrar_diccionario(filas, dic):
+def calibrar_diccionario(filas, dic, politica=None):
     """Limita la confianza con aciertos prospectivos por nombre, dando un voto por nombre."""
-    ultimo={zona:max(r.periodo for r in filas if r.fuente==zona) for zona in {r.fuente for r in filas}}
-    historico,_=evidencia([r for r in filas if r.periodo<ultimo[r.fuente]])
+    ultimo = {}
+    for r in filas:
+        ultimo[r.fuente] = max(ultimo.get(r.fuente,0), r.periodo)
+    historico,_=evidencia([r for r in filas if r.periodo<ultimo[r.fuente]], politica)
     posteriores=defaultdict(lambda:[0,0])
     for r in filas:
         if r.periodo==ultimo[r.fuente] and r.nombre in historico:
@@ -70,9 +84,9 @@ def calibrar_diccionario(filas, dic):
         confianza=max(.5,min(confianza,techo))
         dic[n]=confianza if p>.5 else 1-confianza
 
-def ajustar(filas):
-    dic,targets=evidencia(filas)
-    calibrar_diccionario(filas,dic)
+def ajustar(filas, politica=None):
+    dic,targets=evidencia(filas, politica)
+    calibrar_diccionario(filas,dic, politica)
     train=[n for n in targets if particion(n) not in (0,1)]
     cal=[n for n in targets if particion(n) in (0,1)]
     vector=DictVectorizer()
@@ -88,8 +102,8 @@ def ajustar(filas):
     return {"diccionario":dic,"pesos":dict(zip(vector.get_feature_names_out(),clf.coef_[0])),
             "sesgo":float(clf.intercept_[0]),"calibracion":[float(calibration.coef_[0,0]),float(calibration.intercept_[0])]}
 
-def evaluar(train,test,escenario,writer):
-    model=ajustar(train)
+def evaluar(train,test,escenario,writer,politica=None):
+    model=ajustar(train, politica)
     absolutos=defaultdict(lambda:[0,0])
     for r in test:
         c=absolutos[r.nombre]

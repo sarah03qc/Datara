@@ -55,3 +55,5 @@ Quedan pendientes el catálogo positivo por indicador, Peso Alto, Alto, Muy Alto
 ## Clasificación opcional de nombres
 
 La opción `--sexo-estimado` activa el modelo local. Consulte [ejecución, fuentes y evaluación del Sprint 2](Sprint-2.md).
+
+Para incorporar los archivos oficiales masivos y comparar un candidato con el modelo vigente, consulte [Sprint 2.1](Sprint-2-1.md).
