@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import math
+from functools import lru_cache
 from pathlib import Path
 from time import perf_counter
 import sklearn
@@ -16,6 +17,7 @@ DIR=Path(__file__).parent
 METODOS=("diccionario","gramas","hibrido")
 UMBRALES=(.70,.75,.80,.85,.90,.95)
 
+@lru_cache(maxsize=200000)
 def particion(n):
     return int.from_bytes(hashlib.sha256(n.encode()).digest()[:4],"big")%10
 
@@ -109,18 +111,23 @@ def evaluar(train,test,escenario,writer,politica=None):
         c=absolutos[r.nombre]
         c[0]+=r.m
         c[1]+=r.f
+    estratos = defaultdict(lambda:[0,0])
+    for r in test:
+        m,f=absolutos[r.nombre]
+        tramo="ambigua" if min(m,f)/(m+f)>=.15 else "menor frecuencia" if r.m+r.f<100 else "frecuente"
+        c=estratos[r.nombre,r.fuente,tramo]
+        c[0]+=r.m
+        c[1]+=r.f
     for metodo in METODOS:
         # El puntaje se calcula una sola vez por nombre en cada ensayo.
         scores={n:probabilidad(model,n,metodo) for n in absolutos}
         for t in UMBRALES:
             grupos=defaultdict(lambda:[0,0,0,0.,0,defaultdict(lambda:[0,0.,0.])])
-            for r in test:
-                p=scores[r.nombre]
-                m,f=absolutos[r.nombre]
-                tramo="ambigua" if min(m,f)/(m+f)>=.15 else "menor frecuencia" if r.m+r.f<100 else "frecuente"
-                for y,cuenta in enumerate((r.m,r.f)):
+            for (nombre,fuente,tramo), conteos in estratos.items():
+                p=scores[nombre]
+                for y,cuenta in enumerate(conteos):
                     if not cuenta: continue
-                    for grupo in ("Total",r.fuente,("Femenino" if y else "Masculino"),tramo):
+                    for grupo in ("Total",fuente,("Femenino" if y else "Masculino"),tramo):
                         a=grupos[grupo]
                         a[0]+=cuenta
                         if p is None: continue

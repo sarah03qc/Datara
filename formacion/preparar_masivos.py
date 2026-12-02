@@ -23,7 +23,7 @@ def sexo(valor):
         return 0
     if k in {"f", "femenino", "mujer", "mujeres", "femenina"}:
         return 1
-    if k in {"x", "noespecificado", "nobinario", "indeterminado"}:
+    if k in {"na", "x", "noespecificado", "nobinario", "indeterminado"}:
         return None
     raise ValueError("Etiqueta de sexo sin equivalencia explícita.")
 
@@ -52,7 +52,7 @@ ALIAS = {
     "sexo": {"sexo", "sex", "genero"},
     "anio": {"anio", "ano", "year", "anionacimiento", "anoderegistro", "anionac"},
     "cantidad": {"cantidad", "frecuencia", "total", "conteo", "registros", "nacimientos",
-                 "cantidadnacimientos", "cantidadnombres", "frecuenciaabsoluta"},
+                 "cantidadnacimientos", "cantidadnombres", "frecuenciaabsoluta", "personas"},
 }
 
 def indices(head):
@@ -70,23 +70,25 @@ def csv_publico(path, zona):
     except UnicodeDecodeError:
         encoding = "cp1252"
     with path.open(encoding=encoding, newline="") as f:
-        reader = csv.reader(f, dialect=csv.Sniffer().sniff(f.read(8192), delimiters=",;\t"))
+        reader = csv.reader(f, dialect=csv.Sniffer().sniff(f.readline(), delimiters=",;\t"))
         f.seek(0)
         head = [clave(v) for v in next(reader)]
         cols = indices(head)
         if any(i is None for i in cols.values()):
             raise ValueError(f"{zona}: encabezado no reconocido: {head}")
         geo = [i for i,k in enumerate(head) if k.startswith(("provinc", "provinic", "alcaldia", "mes"))]
-        if zona in {"MX", "AR"} and not geo:
+        if zona == "AR" and not geo:
             raise ValueError(f"{zona}: faltan estratos de publicación.")
         for row in reader:
             if not row:
                 continue
+            if zona == "AR" and "provinciaid" in head and row[head.index("provinciaid")] == "99":
+                continue  # Total nacional ya contenido en provincias.
             def valor(campo):
                 return row[cols[campo]]
             yield (valor("nombre"), int(valor("anio")), sexo(valor("sexo")),
                    int(valor("cantidad")), tuple(row[i] for i in geo),
-                   5 if zona == "MX" else None)
+                   0 if zona in {"MX", "UY"} else None)
 
 def residentes_ine(path):
     libro = load_workbook(path, read_only=True, data_only=True)
@@ -136,15 +138,15 @@ def importar(path, zona):
     cotas = defaultdict(int)
     for (year, etiqueta, _), corte in cortes.items():
         cotas[year,etiqueta] += corte
-    if zona == "MX":
-        # Hasta 16 alcaldías por mes, incluso cuando un estrato no trae filas.
-        cotas = {(year,s): 5*16*12 for _,year in datos for s in (0,1)}
+
     return [Registro(n,zona,y,m,f,cotas[y,0],cotas[y,1])
             for (n,y),(m,f) in sorted(datos.items())]
 
-def corpus(carpeta=ORIGINALES):
+def corpus(carpeta=ORIGINALES, excluir=()):
     masivos = {}
     for zona, fuente in FUENTES.items():
+        if zona in excluir:
+            continue
         path = carpeta / fuente.archivo
         if path.is_file():
             masivos[zona] = importar(path,zona)

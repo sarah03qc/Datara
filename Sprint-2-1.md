@@ -1,6 +1,6 @@
 # Sprint 2.1 · Ampliación del corpus
 
-El modelo operativo conserva los 760 nombres canónicos del Sprint 2. Se intentó descargar cada uno de los seis originales desde sus dominios oficiales. Las seis solicitudes fallaron en la resolución DNS. El lector web permitió consultar catálogos y confirmar destinos, pero no entregó los bytes de los ZIP, CSV y XLSX. Por eso esta entrega contiene el flujo de incorporación y evaluación, sin un candidato entrenado con datos nuevos ni métricas comparativas reales.
+El modelo operativo conserva los 760 nombres canónicos del Sprint 2. Los seis archivos se recibieron localmente. Se incorporan cinco fuentes; el XLSX de España se excluye porque está truncado dentro de xl/sharedStrings.xml y carece del directorio central ZIP. Los originales se mantienen intactos y excluidos de Git.
 
 ## Archivos originales necesarios
 
@@ -22,12 +22,12 @@ El INE ofrece además [nomnac25.xlsx](https://www.ine.es/daco/daco42/nombyapel/n
 ```powershell
 python -m pip install -r requirements.txt -r formacion/requirements.txt
 python -m formacion.masivos MX UY AR PR US ES
-python -m formacion.ampliar --salida formacion/artefactos/sprint-2-1
+python -m formacion.sin_red --excluir ES --salida formacion/artefactos/sprint-2-1
 ```
 
-La última orden requiere por lo menos un original que amplíe el vocabulario. La ingestión acepta solo los nombres locales declarados y exige estructura de frecuencias agregadas con evidencia de ambos sexos. Los archivos se procesan sin enviar información a internet. Los adaptadores se probaron con estructuras simuladas. La compatibilidad con los encabezados, hojas y codificaciones exactas de los originales sigue pendiente hasta obtenerlos. Si aparece un encabezado distinto, el proceso detiene la incorporación para ajustar la correspondencia con el archivo oficial.
+La última orden requiere por lo menos un original que amplíe el vocabulario. La ingestión acepta solo los nombres locales declarados y exige estructura de frecuencias agregadas con evidencia de ambos sexos. Los archivos se procesan sin enviar información a internet. Los adaptadores de las cinco fuentes válidas se contrastaron con sus archivos reales. La compatibilidad de INE queda pendiente de una copia íntegra. Si aparece un encabezado distinto, el proceso detiene la incorporación para ajustar la correspondencia con el archivo oficial.
 
-Para cada zona SSA se emplea el masivo cuando está disponible. En zonas SSA sin masivo solo se conservan como base los rankings ya verificados del Sprint 2. Se mantienen los compuestos y se agregan únicamente por nombre canónico, fuente y año. El maestro conserva frecuencias observadas y cotas de publicación. En Montevideo, mientras el corte real siga sin verificar, se usa el mínimo observado por estrato como aproximación. En RENAPER el mínimo publicado por estrato aproxima el límite del ranking. Las cotas se usan para evidencia de un sexo totalmente ausente dentro de una cohorte. Un conteo parcial también puede contener supresión dentro de algunos estratos.
+Para cada zona SSA se emplea el masivo cuando está disponible. En zonas SSA sin masivo solo se conservan como base los rankings ya verificados del Sprint 2. Se mantienen los compuestos y se agregan únicamente por nombre canónico, fuente y año. El maestro conserva frecuencias observadas y cotas de publicación. Los CSV de CDMX y Montevideo recibidos contienen datos anuales con frecuencias desde uno. Se conserva la frecuencia observada y se usa cota cero en la ausencia de una regla de supresión comprobable para estos archivos. CDMX excluye 1.042 filas con sexo NA. El catálogo de CDMX describe una granularidad distinta a la del archivo recibido, por lo que su regla de supresión mensual no se extrapola. En RENAPER se excluye provincia_id 99 (total país) para evitar duplicar provincias. En RENAPER el mínimo publicado por estrato aproxima el límite del ranking. Las cotas se usan para evidencia de un sexo totalmente ausente dentro de una cohorte. Un conteo parcial también puede contener supresión dentro de algunos estratos.
 
 La semivida del candidato es de nueve años. CDMX, Montevideo y Puerto Rico pesan 3 por fuente, Argentina 2,5, España 1 y SSA nacional 0,65. El peso de cada zona en el respaldo se normaliza por el número de nombres de la fuente. La ambigüedad observada con soporte regional o el desacuerdo entre zonas activan abstención para nombres conocidos. Se conserva la arquitectura JSON y el umbral de referencia de 0,80.
 
@@ -36,3 +36,10 @@ La carpeta de salida contiene el maestro, el modelo vigente copiado, el JSON can
 ## Evaluación
 
 Las dos versiones vuelven a entrenarse por ensayo y se cotejan sobre exactamente las mismas observaciones en cada conjunto común. Se evalúan tanto el corpus de referencia como el ampliado. La partición canónica retiene todos los registros de cada nombre excluido. La temporal reserva cohortes a partir de 2023. La geográfica excluye una fuente completa y la de ambigüedad retiene por nombre canónico los casos con clase minoritaria de al menos 15 %. El CSV incluye cobertura, abstención, exactitud aceptada, Brier y ECE por método, fuente, clase y frecuencia para los seis umbrales del Sprint 2. También incluye el denominador de casos con puntuación para interpretar la calibración. El rendimiento de ambos artefactos se mide con los mismos nombres de consulta. Las pruebas técnicas con datos simulados no se usan como evidencia de precisión. Los ensayos sobre estos recursos no cubren población costarricense.
+
+
+## Estado de ejecución
+
+El usuario confirmó que el XLSX español no se puede reparar y autorizó su exclusión. Las otras cinco fuentes están disponibles. Los seis originales están excluidos de Git y ninguno está registrado en el índice. La ejecución automatizada fue interrumpida por el control del entorno al detectar una conexión de telemetría de Visual Studio de destino no autorizado. La segunda ejecución, con un gancho de auditoría Python que bloquea sockets y subprocesos, también fue interrumpida por ese control. El bloqueo de Python no controla procesos externos al intérprete.
+
+El comando sin_red es el punto de entrada reproducible para el entrenamiento en un entorno local sin red. El usuario ejecutó el entrenamiento manualmente y generó los artefactos. Se verificaron 2.327.462 filas, 126.364 nombres canónicos y un JSON candidato de 5.284.122 bytes. El modelo activo conserva SHA-256 50469d9969c1ee8bfc71d3d01cf7a4301035c54958b07ee564090641b5ab4a1c y 760 nombres. La revisión comparativa está disponible en [Resultados-sprint-2-1.md](Resultados-sprint-2-1.md). Se recomienda revisar la abstención en nombres ambiguos y la ponderación de RENAPER antes de activar el candidato.

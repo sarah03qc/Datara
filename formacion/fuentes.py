@@ -17,10 +17,10 @@ class Fuente:
 FUENTES = {
     "MX": Fuente("cdmx-completo.csv",
                  f"https://datos.cdmx.gob.mx/api/3/action/resource_show?id={CDMX_ID}",
-                 "México", "Registro Civil CDMX", 3, "menos de 6 por mes y alcaldía"),
+                 "México", "Registro Civil CDMX", 3, "archivo anual observado; contiene frecuencias de 1; supresión no verificada"),
     "UY": Fuente("nombre_nacim_x_anio_sexo.csv",
                  "https://ckan-data.montevideo.gub.uy/dataset/05609f8f-3141-4000-8d4c-ae3f698e0d9c/resource/6c40038a-4f49-4e9d-8bc6-f8ffa3f95363/download/nombre_nacim_x_anio_sexo.csv",
-                 "Uruguay", "Intendencia de Montevideo", 3, "corte sin verificar"),
+                 "Uruguay", "Intendencia de Montevideo", 3, "archivo anual observado; contiene frecuencias de 1; supresión no verificada"),
     "AR": Fuente("nombres_propios_frecuentes_anio_sexo_provincia_2012_2024.csv",
                  "https://datosabiertos.renaper.gob.ar/nombres_propios_frecuentes_anio_sexo_provincia_2012_2024.csv",
                  "Argentina", "RENAPER", 2.5, "20 por sexo, provincia y año"),

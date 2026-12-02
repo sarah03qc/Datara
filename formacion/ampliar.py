@@ -50,9 +50,9 @@ def tiempo(modelo,nombres):
         medidas.append((perf_counter()-inicio)*1e6/len(nombres))
     return median(medidas)
 
-def ejecutar(originales,salida):
+def ejecutar(originales,salida, excluir=()):
     anteriores = maestro()
-    ampliados, fuentes = corpus(originales)
+    ampliados, fuentes = corpus(originales, excluir)
     if not fuentes:
         raise ValueError("Sin originales masivos. El modelo del Sprint 2 queda activo.")
     if len({r.nombre for r in ampliados}) <= len({r.nombre for r in anteriores}):
@@ -87,6 +87,7 @@ def ejecutar(originales,salida):
                     if not grupos[True] or not grupos[False]:
                         print(nombre_set, ensayo, version, "sin datos de entrenamiento y calibración suficientes")
                         continue
+                    print(nombre_set, ensayo, version, len(train), len(prueba), flush=True)
                     evaluar(train,prueba,ensayo,Comparacion(writer,nombre_set,version),config)
     candidato = ajustar(ampliados,pesos)
     base = json.loads(MODELO.read_text(encoding="utf-8"))
@@ -100,6 +101,7 @@ def ejecutar(originales,salida):
                        "sha256":hash_archivo(originales/FUENTES[z].archivo),
                        "filas":sum(r.fuente==z for r in ampliados)} for z in fuentes},
         "umbral": .8,
+        "fuentes_excluidas": list(excluir),
         "benchmark": "mismos nombres canónicos del Sprint 2 con hash 8 o 9, mediana de 5 pasadas sin caché",
         "sprint_2":{"nombres":len(base["diccionario"]),"bytes":previo.stat().st_size,"us_por_nombre":tiempo(base,nombres)},
         "sprint_2_1":{"nombres":len(candidato["diccionario"]),"bytes":ruta.stat().st_size,"us_por_nombre":tiempo(candidato,nombres)},
@@ -110,10 +112,11 @@ def ejecutar(originales,salida):
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--originales",type=Path,default=ORIGINALES)
+    cli.add_argument("--excluir", nargs="*", choices=tuple(FUENTES), default=[])
     cli.add_argument("--salida",type=Path,required=True)
     args=cli.parse_args()
     try:
-        print(json.dumps(ejecutar(args.originales,args.salida),ensure_ascii=False,indent=2))
+        print(json.dumps(ejecutar(args.originales,args.salida,args.excluir),ensure_ascii=False,indent=2))
     except (OSError,ValueError) as exc:
         cli.exit(2,f"{exc}\n")
 
