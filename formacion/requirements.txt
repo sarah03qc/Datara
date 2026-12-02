@@ -1,0 +1,5 @@
+scikit-learn==1.9.1
+numpy==2.5.4
+scipy==1.18.1
+lxml>=5,<7
+psutil>=5.9,<8

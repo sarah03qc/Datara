@@ -51,3 +51,7 @@ La extensión vertical de Oficina Local define el bloque. La lectura valida las 
 El archivo `reglas.json` configura equivalencias exactas por indicador. Se adoptó una base conservadora: únicamente Normal figura como negativo. Ninguna categoría positiva específica fue aprobada en el encargo. Una categoría sin equivalencia queda indeterminada. Un Sí explícito en cualquier indicador aplicable prevalece; para obtener No se requieren negativos en todos los aplicables. El control del libro incluye las equivalencias empleadas. Para aplicar otra tabla validada use `--reglas "reglas-validadas.json"`.
 
 Quedan pendientes el catálogo positivo por indicador, Peso Alto, Alto, Muy Alto, No Aplica y la caracterización de doble carga. Los conteos de la columna derivada deben interpretarse con la configuración que acompaña al archivo.
+
+## Clasificación opcional de nombres
+
+La opción `--sexo-estimado` activa el modelo local. Consulte [ejecución, fuentes y evaluación del Sprint 2](Sprint-2.md).

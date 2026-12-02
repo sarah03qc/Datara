@@ -17,25 +17,28 @@ def append(ws,values,header=False):
         cells.append(c)
     ws.append(cells)
 
-def exportar(rep,out,rules):
+def exportar(rep,out,rules,estimar=None):
     wb=Workbook(write_only=True)
     stats=Counter()
     try:
         clients,modes,qa=[wb.create_sheet(x) for x in ("Clientes","Modalidades","Control de calidad")]
-        for ws,head in ((clients,HEAD),(modes,["ID de registro","Modalidad"]),(qa,["Control","Valor"])):
+        columnas = HEAD + ["Sexo estimado"] if estimar else HEAD
+        for ws,head in ((clients,columnas),(modes,["ID de registro","Modalidad"]),(qa,["Control","Valor"])):
             ws.freeze_panes="A2"
             for i,k in enumerate(head,1): ws.column_dimensions[get_column_letter(i)].width=max(22,len(k)+3) if ws!=qa else 53
             append(ws,head,True)
         for record in rep.registros():
             stats["Registros de entrada"]+=1
             row,relations=convertir(rep,record,rules,stats)
+            if estimar:
+                row.append(estimar(row[4]))
             append(clients,row)
             stats["Clientes de salida"]+=1
             for mod in relations:
                 append(modes,[row[0],mod])
                 stats["Relaciones de salida"]+=1
         if not stats["Registros de entrada"]: raise Incompatible("Sin registros.")
-        clients.auto_filter.ref=f"A1:P{stats['Clientes de salida']+1}"
+        clients.auto_filter.ref=f"A1:{get_column_letter(len(columnas))}{stats['Clientes de salida']+1}"
         modes.auto_filter.ref=f"A1:B{stats['Relaciones de salida']+1}"
         append(qa,["Grupo etario",rep.group])
         append(qa,["Combinaciones en el original",rep.merges])
