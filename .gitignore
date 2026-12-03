@@ -2,6 +2,7 @@
 *.xls*
 *.zip
 *.tmp
+openpyxl.*
 __pycache__/
 .venv/
 privado/
@@ -22,3 +23,8 @@ secrets*.json
 *.pem
 *.key
 capturas/
+excels_originales/
+Excels originales/
+excels_modificados/
+Excels modificados/
+Resultados QA/
