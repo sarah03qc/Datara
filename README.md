@@ -82,3 +82,9 @@ python -m gui
 ```
 
 La interfaz de escritorio PySide6 utiliza el motor existente, con selección o arrastre de un XLSX y procesamiento en segundo plano. Consulte [Sprint 3.1](Sprint-3-1.md) para arquitectura, pruebas, capturas y estado de validación visual.
+
+## Distribución portable Windows (candidato)
+
+Desde PowerShell, ` .\compilar.ps1 -InstalarDependencias` prepara y compila la distribución `onedir`. Consulte [Empaquetado Windows](Empaquetado-Windows.md) para dependencias fijadas, auditoría, licencias y validación pendiente antes de distribuir.
+
+La corrección nutricional candidata 1.0.1 y su verificación nacional pendiente se documentan en [Corrección de malnutrición](Correccion-malnutricion.md). La distribución anterior no contiene las reglas corregidas.

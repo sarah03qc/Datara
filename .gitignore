@@ -12,6 +12,10 @@ formacion/artefactos/
 dist/
 build/
 *.spec
+!Datara.spec
+*.exe
+*.msi
+.venv-build/
 *.log
 *.ini.local
 *.local.json

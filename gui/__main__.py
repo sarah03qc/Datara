@@ -2,7 +2,7 @@
 import sys
 from PySide6.QtWidgets import QApplication
 from . import VERSION
-from .tema import fuente
+from .tema import fuente, icono
 from .ventana import Ventana
 
 
@@ -10,6 +10,7 @@ def main():
     app=QApplication(sys.argv)
     app.setApplicationName("Datara")
     app.setApplicationVersion(VERSION)
+    app.setWindowIcon(icono("logo"))
     app.setFont(fuente())
     ventana=Ventana()
     ventana.centrar()

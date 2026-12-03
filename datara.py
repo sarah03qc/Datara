@@ -2,7 +2,6 @@ import argparse,os,tempfile,time
 from pathlib import Path
 from lectura import Reporte,Incompatible
 from transformar import cargar
-from sinteticos import generar
 from exportar import exportar
 
 def ejecutar(accion,entrada,salida,semilla=13,reglas=Path(__file__).with_name("reglas.json"), sexo_estimado=False, umbral=0.80, modelo=None):
@@ -20,7 +19,11 @@ def ejecutar(accion,entrada,salida,semilla=13,reglas=Path(__file__).with_name("r
     try:
         with tempfile.NamedTemporaryFile(dir=salida.parent,suffix=".tmp",delete=False) as f: temp=Path(f.name)
         try:
-            result=generar(rep,temp,semilla) if accion=="sintetizar" else exportar(rep,temp,cargar(reglas),estimar)
+            if accion=="sintetizar":
+                from sinteticos import generar
+                result=generar(rep,temp,semilla)
+            else:
+                result=exportar(rep,temp,cargar(reglas),estimar)
             if os.name=="nt": os.rename(temp,salida)
             else: os.link(temp,salida)
             return result

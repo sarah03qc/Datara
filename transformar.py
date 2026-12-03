@@ -2,7 +2,7 @@ from datetime import date,datetime
 from functools import lru_cache
 from openpyxl.utils.datetime import from_excel
 from lectura import BASE, IND, Incompatible
-import re,json
+import re,json,unicodedata
 
 HEAD=["ID de registro",*BASE[:5],"Edad original","Edad en meses","Fecha de evaluación","Grupo etario",*IND,"Condición de malnutrición","Modalidades"]
 
@@ -31,13 +31,28 @@ def cargar(path):
         raise Incompatible("Configuración nutricional inválida.")
     return rules
 
+@lru_cache(maxsize=1024)
+def normalizar_etiqueta(valor):
+    if not isinstance(valor,str): return None
+    # Solo equivalencia ortográfica: mayúsculas, acentos y espacios.
+    texto=unicodedata.normalize("NFD",valor.casefold())
+    return " ".join("".join(c for c in texto if not unicodedata.combining(c)).split())
+
+@lru_cache(maxsize=4096)
+def equivalencia(etiqueta, reglas):
+    if not etiqueta: return None
+    return next((estado for valor,estado in reglas if normalizar_etiqueta(valor)==etiqueta),None)
+
+def condicion_nutricional(indicadores, valores, reglas):
+    states=[equivalencia(normalizar_etiqueta(valores.get(k)),tuple(reglas[k].items())) for k in indicadores]
+    return "Sí" if "Sí" in states else "No" if states and all(s=="No" for s in states) else "No determinable"
+
 def convertir(report,record,rules,stats):
     r,v,raw=record
     modes=list(dict.fromkeys(raw))
     age=meses(v.get(BASE[5]))
     day=fecha(v.get(BASE[6]),report.wb.epoch)
-    states=[rules[k].get(v.get(k)) for k in report.ind]
-    condition="Sí" if "Sí" in states else "No" if all(s=="No" for s in states) else "No determinable"
+    condition=condicion_nutricional(report.ind,v,rules)
     for k in BASE+report.ind:
         if k not in v: stats["Faltante · "+k]+=1
     stats["Edad sin interpretar"]+=age is None

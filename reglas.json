@@ -1,14 +1,26 @@
 {
   "Peso para Edad": {
-    "Normal": "No"
+    "Normal": "No",
+    "Bajo Peso": "Sí",
+    "Bajo Peso Severo": "Sí"
   },
   "Peso para Talla": {
-    "Normal": "No"
+    "Normal": "No",
+    "Desnutrición": "Sí",
+    "Desnutrición Severa": "Sí",
+    "Sobrepeso": "Sí",
+    "Obesidad": "Sí"
   },
   "Talla para Edad": {
-    "Normal": "No"
+    "Normal": "No",
+    "Baja Talla": "Sí",
+    "Baja Talla Severa": "Sí"
   },
   "IMC para Peso": {
-    "Normal": "No"
+    "Normal": "No",
+    "Desnutrición": "Sí",
+    "Desnutrición Severa": "Sí",
+    "Sobrepeso": "Sí",
+    "Obesidad": "Sí"
   }
 }
