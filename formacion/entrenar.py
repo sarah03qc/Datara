@@ -62,12 +62,17 @@ def evidencia(filas, politica=None):
         objetivos[n] = (media(1), soporte)
     return dic,objetivos
 
-def calibrar_diccionario(filas, dic, politica=None):
+def calibrar_diccionario(filas, dic, politica=None, final=False):
     """Limita la confianza con aciertos prospectivos por nombre, dando un voto por nombre."""
     ultimo = {}
     for r in filas:
         ultimo[r.fuente] = max(ultimo.get(r.fuente,0), r.periodo)
-    historico,_=evidencia([r for r in filas if r.periodo<ultimo[r.fuente]], politica)
+    previas = [r for r in filas if r.periodo<ultimo[r.fuente]]
+    if final:
+        from .politica_final import evidencia_final
+        historico,_,_ = evidencia_final(previas, particion)
+    else:
+        historico,_=evidencia(previas, politica)
     posteriores=defaultdict(lambda:[0,0])
     for r in filas:
         if r.periodo==ultimo[r.fuente] and r.nombre in historico:
@@ -86,10 +91,15 @@ def calibrar_diccionario(filas, dic, politica=None):
         confianza=max(.5,min(confianza,techo))
         dic[n]=confianza if p>.5 else 1-confianza
 
-def ajustar(filas, politica=None):
-    dic,targets=evidencia(filas, politica)
-    calibrar_diccionario(filas,dic, politica)
-    train=[n for n in targets if particion(n) not in (0,1)]
+def ajustar(filas, politica=None, final=False):
+    if final:
+        from .politica_final import evidencia_final, seleccionar
+        dic,targets,auditoria=evidencia_final(filas, particion)
+    else:
+        dic,targets=evidencia(filas, politica)
+    calibrar_diccionario(filas,dic, politica, final)
+    excluidos = (0,1,2,3) if final else (0,1)
+    train=[n for n in targets if particion(n) not in excluidos]
     cal=[n for n in targets if particion(n) in (0,1)]
     vector=DictVectorizer()
     x=vector.fit_transform([{g:1 for g in gramas(n)} for n in train])
@@ -101,8 +111,14 @@ def ajustar(filas, politica=None):
     xc=vector.transform([{g:1 for g in gramas(n)} for n in cal])
     from scipy.sparse import csr_matrix
     calibration=fit(csr_matrix(clf.decision_function(xc).reshape(-1,1)),cal,1)
-    return {"diccionario":dic,"pesos":dict(zip(vector.get_feature_names_out(),clf.coef_[0])),
+    modelo = {"diccionario":dic,"pesos":dict(zip(vector.get_feature_names_out(),clf.coef_[0])),
             "sesgo":float(clf.intercept_[0]),"calibracion":[float(calibration.coef_[0,0]),float(calibration.intercept_[0])]}
+    if final:
+        umbral, resultados = seleccionar(modelo, filas, particion)
+        modelo["umbral_respaldo"] = umbral
+        modelo["auditoria"] = auditoria
+        modelo["seleccion"] = resultados
+    return modelo
 
 def evaluar(train,test,escenario,writer,politica=None):
     model=ajustar(train, politica)

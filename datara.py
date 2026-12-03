@@ -5,7 +5,7 @@ from transformar import cargar
 from sinteticos import generar
 from exportar import exportar
 
-def ejecutar(accion,entrada,salida,semilla=13,reglas=Path(__file__).with_name("reglas.json"), sexo_estimado=False, umbral=0.80):
+def ejecutar(accion,entrada,salida,semilla=13,reglas=Path(__file__).with_name("reglas.json"), sexo_estimado=False, umbral=0.80, modelo=None):
     entrada,salida=Path(entrada),Path(salida)
     if any(p.suffix.lower()!=".xlsx" for p in (entrada,salida)): raise Incompatible("Se requiere extensión XLSX.")
     if salida.exists() or entrada.resolve()==salida.resolve(): raise Incompatible("El destino ya existe.")
@@ -15,7 +15,7 @@ def ejecutar(accion,entrada,salida,semilla=13,reglas=Path(__file__).with_name("r
         if accion != "procesar" or not 0.5 < umbral <= 1:
             raise Incompatible("Revise la acción y el umbral de clasificación.")
         from nombres import clasificador
-        estimar = clasificador(umbral)
+        estimar = clasificador(umbral, modelo) if modelo is not None else clasificador(umbral)
     rep=Reporte(entrada)
     try:
         with tempfile.NamedTemporaryFile(dir=salida.parent,suffix=".tmp",delete=False) as f: temp=Path(f.name)
@@ -36,6 +36,7 @@ if __name__=="__main__":
     parser.add_argument("--reglas",type=Path,default=Path(__file__).with_name("reglas.json"))
     parser.add_argument("--sexo-estimado", action="store_true", help="Añadir la asociación convencional estimada del nombre")
     parser.add_argument("--umbral", type=float, default=0.80)
+    parser.add_argument("--modelo", type=Path, help="Ruta opcional del modelo de nombres para evaluación")
     args=parser.parse_args()
     try:
         t=time.perf_counter()

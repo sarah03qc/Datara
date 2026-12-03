@@ -45,6 +45,11 @@ def probabilidad(modelo, nombre, metodo):
     if metodo != "diccionario":
         return respaldo(modelo, nombre)
 
+def umbral_efectivo(modelo, nombre, umbral, metodo="hibrido"):
+    if metodo == "gramas" or (metodo == "hibrido" and nombre not in modelo["diccionario"]):
+        return max(umbral, modelo.get("umbral_respaldo", umbral))
+    return umbral
+
 def clasificador(umbral=0.80, ruta=MODELO):
     if not 0.5 < umbral <= 1:
         raise ValueError("Umbral fuera del intervalo (0,5; 1].")
@@ -54,7 +59,7 @@ def clasificador(umbral=0.80, ruta=MODELO):
     @lru_cache(maxsize=8192)
     def resolver(nombre):
         p = probabilidad(modelo,nombre,"hibrido")
-        if p is None or max(p,1-p) < umbral:
+        if p is None or p == .5 or max(p,1-p) < umbral_efectivo(modelo,nombre,umbral):
             return INDEFINIDO
         return "Femenino" if p > 0.5 else "Masculino"
 
