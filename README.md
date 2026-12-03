@@ -73,3 +73,12 @@ Pruebas de regresión locales:
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+## Interfaz gráfica · Sprint 3.1
+
+```powershell
+python -m pip install -r requirements.txt
+python -m gui
+```
+
+La interfaz de escritorio PySide6 utiliza el motor existente, con selección o arrastre de un XLSX y procesamiento en segundo plano. Consulte [Sprint 3.1](Sprint-3-1.md) para arquitectura, pruebas, capturas y estado de validación visual.
