@@ -23,7 +23,7 @@ python -m formacion.entrenar
 python -m formacion.comprobar
 ```
 
-La adquisición actualiza la instantánea pública de rangos y requiere acceso a SSA. Para reproducir la versión entregada, omita ese paso y use el CSV incluido. El entrenamiento regenera el modelo y las métricas sin red. `formacion.preparar.maestro()` produce registros por nombre canónico, fuente geográfica, período, frecuencias observadas M/F y límites de publicación. El CSV conserva la grafía publicada. PR corresponde a Puerto Rico y US al agregado nacional estadounidense que lo excluye. El período US 2000 representa 2000–2009 y 2010 representa 2010–2019. En PR el período es el año de nacimiento.
+La adquisición actualiza la instantánea pública de rangos y requiere acceso a SSA. Para reproducir la versión entregada, omita ese paso y use el CSV incluido. La reproducción histórica genera el modelo y las métricas sin red en `formacion/artefactos/reproduccion-sprint-2/`. El modelo operativo aprobado del Sprint 2.1 está documentado en [Cierre-sprint-2-1.md](Cierre-sprint-2-1.md). `formacion.preparar.maestro()` produce registros por nombre canónico, fuente geográfica, período, frecuencias observadas M/F y límites de publicación. El CSV conserva la grafía publicada. PR corresponde a Puerto Rico y US al agregado nacional estadounidense que lo excluye. El período US 2000 representa 2000–2009 y 2010 representa 2010–2019. En PR el período es el año de nacimiento.
 
 La comprobación requiere las dos copias de desarrollo y los dos limpios del Sprint 1 en `privado`. Compara cada valor, encabezado y fila en las tres hojas con una ejecución desactivada y con el resultado histórico. Mide cada procesamiento en un proceso independiente. Los XLSX y temporales están excluidos de Git.
 

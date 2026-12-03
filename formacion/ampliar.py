@@ -8,11 +8,13 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
-from nombres import MODELO, probabilidad
+from nombres import probabilidad
 from .entrenar import ajustar, evaluar, particion
 from .fuentes import FUENTES, ORIGINALES
 from .preparar import maestro
 from .preparar_masivos import corpus
+
+MODELO_ORIGINAL = Path(__file__).resolve().parent.parent/"modelos"/"asociaciones-sprint-2.json"
 
 def cohorte(r):
     return r.fuente != "ES"
@@ -90,11 +92,11 @@ def ejecutar(originales,salida, excluir=()):
                     print(nombre_set, ensayo, version, len(train), len(prueba), flush=True)
                     evaluar(train,prueba,ensayo,Comparacion(writer,nombre_set,version),config)
     candidato = ajustar(ampliados,pesos)
-    base = json.loads(MODELO.read_text(encoding="utf-8"))
+    base = json.loads(MODELO_ORIGINAL.read_text(encoding="utf-8"))
     ruta = salida/"asociaciones-candidato.json"
     ruta.write_text(json.dumps(candidato,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
     previo = salida/"asociaciones-sprint-2.json"
-    previo.write_bytes(MODELO.read_bytes())
+    previo.write_bytes(MODELO_ORIGINAL.read_bytes())
     nombres = sorted({r.nombre for r in anteriores if particion(r.nombre)>=8})
     resumen = {
         "fuentes": {z:{"archivo":FUENTES[z].archivo,

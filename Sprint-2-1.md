@@ -43,3 +43,7 @@ Las dos versiones vuelven a entrenarse por ensayo y se cotejan sobre exactamente
 El usuario confirmó que el XLSX español no se puede reparar y autorizó su exclusión. Las otras cinco fuentes están disponibles. Los seis originales están excluidos de Git y ninguno está registrado en el índice. La ejecución automatizada fue interrumpida por el control del entorno al detectar una conexión de telemetría de Visual Studio de destino no autorizado. La segunda ejecución, con un gancho de auditoría Python que bloquea sockets y subprocesos, también fue interrumpida por ese control. El bloqueo de Python no controla procesos externos al intérprete.
 
 El comando sin_red es el punto de entrada reproducible para el entrenamiento en un entorno local sin red. El usuario ejecutó el entrenamiento manualmente y generó los artefactos. Se verificaron 2.327.462 filas, 126.364 nombres canónicos y un JSON candidato de 5.284.122 bytes. El modelo activo conserva SHA-256 50469d9969c1ee8bfc71d3d01cf7a4301035c54958b07ee564090641b5ab4a1c y 760 nombres. La revisión comparativa está disponible en [Resultados-sprint-2-1.md](Resultados-sprint-2-1.md). Se recomienda revisar la abstención en nombres ambiguos y la ponderación de RENAPER antes de activar el candidato.
+
+## Activación aprobada · 2 de diciembre de 2026
+
+El usuario aprobó la promoción del artefacto ajustado. La configuración activa y la trazabilidad constan en [Cierre-sprint-2-1.md](Cierre-sprint-2-1.md).

@@ -52,8 +52,24 @@ El archivo `reglas.json` configura equivalencias exactas por indicador. Se adopt
 
 Quedan pendientes el catálogo positivo por indicador, Peso Alto, Alto, Muy Alto, No Aplica y la caracterización de doble carga. Los conteos de la columna derivada deben interpretarse con la configuración que acompaña al archivo.
 
-## Clasificación opcional de nombres
+## Clasificación opcional de nombres · Sprint 2.1 cerrado
 
-La opción `--sexo-estimado` activa el modelo local. Consulte [ejecución, fuentes y evaluación del Sprint 2](Sprint-2.md).
+El modelo ajustado de 126.364 nombres canónicos está activo en `asociaciones.json` (5.041.465 bytes). La inferencia usa únicamente la biblioteca estándar de Python y mantiene el procesamiento local.
 
-Para incorporar los archivos oficiales masivos y comparar un candidato con el modelo vigente, consulte [Sprint 2.1](Sprint-2-1.md).
+```powershell
+python datara.py procesar "reporte.xlsx" "resultado.xlsx" --sexo-estimado
+```
+
+Al habilitar la opción se añade exclusivamente la columna **Sexo estimado** a Clientes con Masculino, Femenino o Indefinido. El modo predeterminado mantiene las 16 columnas originales. El diccionario acepta asociaciones con confianza de al menos 80 %; el respaldo de n-gramas requiere 95 %. Los vetos por ambigüedad conocida tienen prioridad. Con `--umbral` se puede elevar la exigencia, sin reducir el mínimo de 95 % del respaldo. `--modelo` permite evaluar un JSON explícito cuando está activada la estimación.
+
+El corpus utiliza fuentes agregadas de México (CDMX), Uruguay (Montevideo), Argentina (RENAPER), Puerto Rico y Estados Unidos (SSA). INE España se excluyó por corrupción del archivo. La evaluación canónica inédita obtuvo 23,88 % de cobertura y 99,37 % de exactitud aceptada. La evaluación temporal obtuvo 81,93 % y 99,14 %, respectivamente. Los 5.409 nombres con ambigüedad agregada conocida quedan vetados; existen 6.728 vetos totales. El modelo presenta limitaciones en nombres ambiguos inéditos.
+
+La estimación representa una asociación estadística basada en nombres. No constituye una determinación del sexo o género real de la persona. No existe todavía una validación específica sobre población costarricense.
+
+Los modelos históricos se conservan en `modelos/`. Los archivos originales, institucionales y las salidas de evaluación masivas quedan excluidos de Git. Los modelos se acompañan de sus huellas SHA-256 y datos de procedencia en [Cierre-sprint-2-1.md](Cierre-sprint-2-1.md). Consulte [Selección definitiva](Seleccion-sprint-2-1.md) para las métricas completas, [Ajuste final](Ajuste-final-sprint-2-1.md) para el método y [Sprint 2.1](Sprint-2-1.md) para las fuentes y licencias.
+
+Pruebas de regresión locales:
+
+```powershell
+python -m unittest discover -s tests -v
+```

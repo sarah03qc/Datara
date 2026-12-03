@@ -53,3 +53,7 @@ La ejecución completa automatizada volvió a ser interrumpida por la revisión 
 ## Cierre de la evaluación
 
 La ejecución manual completó los ensayos e integración. La recomendación final y el cotejo independiente se documentan en [Seleccion-sprint-2-1.md](Seleccion-sprint-2-1.md). El candidato ajustado se recomienda para promoción tras confirmación, con umbrales 80 % y 95 %.
+
+## Activación aprobada · 2 de diciembre de 2026
+
+El usuario aprobó la promoción del artefacto ajustado. La configuración activa y la trazabilidad constan en [Cierre-sprint-2-1.md](Cierre-sprint-2-1.md).

@@ -10,7 +10,7 @@ from time import perf_counter
 import sklearn
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.linear_model import LogisticRegression
-from nombres import MODELO, gramas, probabilidad, sigmoid
+from nombres import gramas, probabilidad, sigmoid
 from .preparar import maestro
 
 DIR=Path(__file__).parent
@@ -162,7 +162,9 @@ def evaluar(train,test,escenario,writer,politica=None):
 
 def main():
     rows=maestro()
-    with (DIR/"evaluacion.csv").open("w",newline="",encoding="utf-8") as stream:
+    salida = DIR/"artefactos"/"reproduccion-sprint-2"
+    salida.mkdir(parents=True, exist_ok=False)
+    with (salida/"evaluacion.csv").open("w",newline="",encoding="utf-8") as stream:
         writer=csv.writer(stream)
         writer.writerow("escenario método umbral grupo observaciones aceptadas cobertura abstención exactitud riesgo Brier ECE puntuadas".split())
         escenarios={
@@ -179,11 +181,12 @@ def main():
         for nombre,(train,test) in escenarios.items():
             evaluar(train,test,nombre,writer)
     model=ajustar(rows)
-    MODELO.write_text(json.dumps(model,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
+    ruta = salida/"asociaciones.json"
+    ruta.write_text(json.dumps(model,separators=(",",":"),ensure_ascii=False),encoding="utf-8")
     t=perf_counter()
     for _ in range(20):
         for n in model["diccionario"]: probabilidad(model,n,"hibrido")
-    print(len(rows),"filas maestras",len(model["diccionario"]),"nombres",MODELO.stat().st_size,"bytes",sklearn.__version__,(perf_counter()-t)*1e6/(20*len(model["diccionario"])),"us/consulta del diccionario")
+    print(len(rows),"filas maestras",len(model["diccionario"]),"nombres",ruta.stat().st_size,"bytes",sklearn.__version__,(perf_counter()-t)*1e6/(20*len(model["diccionario"])),"us/consulta del diccionario")
 
 if __name__=="__main__":
     main()

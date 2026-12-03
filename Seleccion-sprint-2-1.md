@@ -264,3 +264,7 @@ Se comparó byte por byte el contenido de sheetData de Clientes eliminando exclu
 La cobertura de integración sobre nombres sintéticos es 70,06 %. No mide exactitud poblacional. Se verificó el SHA-256 del modelo operativo original (50469d9969c1ee8bfc71d3d01cf7a4301035c54958b07ee564090641b5ab4a1c), del ampliado (cee5e435206424aff040a86a1575605d59fa7edb1dc673d40bca9b9e05812311) y del ajustado (8c5f2dee26e6b836562e1295853a8216e5aefd3304f64430e0cb9fb4bd75fbbc). La primera comprobación independiente fue interrumpida por la revisión automática al detectar telemetría de Visual Studio; se completó el cotejo mediante biblioteca estándar Python con bloqueo de conexiones y subprocesos.
 
 Cierre del Sprint 2.1: evaluación, integración y recomendación de selección completadas. Promoción del artefacto ajustado pendiente de confirmación.
+
+## Activación aprobada · 2 de diciembre de 2026
+
+El usuario aprobó la promoción del artefacto ajustado. La configuración activa y la trazabilidad constan en [Cierre-sprint-2-1.md](Cierre-sprint-2-1.md).
