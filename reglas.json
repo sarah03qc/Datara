@@ -2,7 +2,8 @@
   "Peso para Edad": {
     "Normal": "No",
     "Bajo Peso": "Sí",
-    "Bajo Peso Severo": "Sí"
+    "Bajo Peso Severo": "Sí",
+    "Peso Alto": "Sí"
   },
   "Peso para Talla": {
     "Normal": "No",
@@ -14,7 +15,9 @@
   "Talla para Edad": {
     "Normal": "No",
     "Baja Talla": "Sí",
-    "Baja Talla Severa": "Sí"
+    "Baja Talla Severa": "Sí",
+    "Alto": "Sí",
+    "Muy Alto": "Sí"
   },
   "IMC para Peso": {
     "Normal": "No",

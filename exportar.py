@@ -47,7 +47,7 @@ def exportar(rep,out,rules,estimar=None):
         append(qa,["Diferencia de modalidades",stats["Modalidades de entrada"]-stats["Modalidades repetidas"]-stats["Relaciones de salida"]])
         for k in rep.ind:
             for v,state in rules[k].items(): append(qa,[k+" · "+v,state])
-        append(qa,["Agregación","Una condición positiva basta. Todas negativas dan No. Otros casos quedan no determinables."])
+        append(qa,["Agregación","Una condición positiva basta. Normal con solo normales, No aplica o vacíos da No. Todos No aplica o vacíos dan No determinable; categorías no reconocidas sin positivo también, con conteos separados."])
         wb.save(out)
         return stats
     finally:

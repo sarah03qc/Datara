@@ -1,6 +1,6 @@
 # Datara 1.0.0 — compilación portable para Windows
 
-**Actualización:** la configuración de compilación prepara ahora el candidato 1.0.1; consulte `Correccion-malnutricion.md` para validar las reglas y generar el candidato en `dist/1.0.1` sin sobrescribir 1.0.0. Las notas históricas de compilación 1.0.0 se preservan abajo.
+**Actualización:** la configuración de compilación prepara el candidato 1.0.3; consulte `Correccion-definitiva-malnutricion.md`. Use `.\compilar.ps1 -DirectorioDist dist/1.0.3` para una compilación limpia sin sobrescribir candidatos anteriores. Las notas históricas de compilación 1.0.0 se preservan abajo.
 
 ## Estado de entrega
 

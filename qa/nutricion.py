@@ -12,14 +12,15 @@ ROOT=Path(__file__).resolve().parents[1]
 BASELINE=ROOT/'Resultados QA'/'20261203-114206-348439'
 IND=('Peso para Edad','Peso para Talla','Talla para Edad','IMC para Peso')
 # Oráculo explícito e independiente de transformar.py y reglas.json.
-POS=({'bajo peso','bajo peso severo'},{'desnutricion','desnutricion severa','sobrepeso','obesidad'},{'baja talla','baja talla severa'},{'desnutricion','desnutricion severa','sobrepeso','obesidad'})
+POS=({'bajo peso','bajo peso severo','peso alto'},{'desnutricion','desnutricion severa','sobrepeso','obesidad'},{'baja talla','baja talla severa','alto','muy alto'},{'desnutricion','desnutricion severa','sobrepeso','obesidad'})
 def normal(v):
-    if not isinstance(v,str):return ''
+    if v is None:return ''
+    if not isinstance(v,str):return None
     return re.sub(r'\s+',' ',''.join(c for c in unicodedata.normalize('NFKD',v.lower()) if unicodedata.category(c)!='Mn')).strip()
 def esperado(vals,indices):
     estados=[normal(vals[i]) for i in indices]
     positivos=sum(x in POS[i] for i,x in zip(indices,estados))
-    return ('Sí' if positivos else 'No' if all(x=='normal' for x in estados) else 'No determinable'),positivos
+    return ('Sí' if positivos else 'No' if 'normal' in estados and all(x in ('normal','no aplica','') for x in estados) else 'No determinable'),positivos
 
 def perfil(archivo,indices):
     # Salidas QA previas cotejadas íntegramente con fuente; solo lee columnas K:O.
@@ -60,7 +61,7 @@ def verificar(entrada,old,new,indices,cantidad):
         actual={k.split(' ',2)[-1]:v for k,v in control.items() if isinstance(k,str) and k.startswith('Condición ')}
         assert actual==dict(conteo), 'Contadores de condición inconsistentes'
         def es_regla(k):return isinstance(k,str) and any(k.startswith(ind+' ') for ind in IND)
-        def sin_condicion(d):return {k:v for k,v in d.items() if not k.startswith('Condición ') and not es_regla(k)}
+        def sin_condicion(d):return {k:v for k,v in d.items() if not k.startswith(('Condición ','Anomalía nutricional ')) and k!='Agregación' and not es_regla(k)}
         assert sin_condicion(control_anterior)==sin_condicion(control), 'Otros controles modificados'
         return {'registros':vistas,'despues_real':dict(conteo),'multiples_positivos':multi,'otras_columnas_identicas':True,'modalidades_identicas':True,'control_conciliado':True}
     finally:rep.wb.close();a.close();b.close()

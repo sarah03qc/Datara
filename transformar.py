@@ -43,16 +43,34 @@ def equivalencia(etiqueta, reglas):
     if not etiqueta: return None
     return next((estado for valor,estado in reglas if normalizar_etiqueta(valor)==etiqueta),None)
 
-def condicion_nutricional(indicadores, valores, reglas):
-    states=[equivalencia(normalizar_etiqueta(valores.get(k)),tuple(reglas[k].items())) for k in indicadores]
-    return "Sí" if "Sí" in states else "No" if states and all(s=="No" for s in states) else "No determinable"
+def estado_nutricional(valor, reglas):
+    etiqueta=normalizar_etiqueta(valor)
+    if valor is None or (isinstance(valor,str) and not etiqueta):
+        return "Vacío"
+    if etiqueta=="no aplica":
+        return "No aplica"
+    return equivalencia(etiqueta,tuple(reglas.items())) or "No reconocido"
+
+
+def condicion_nutricional(indicadores, valores, reglas, stats=None):
+    estados=[]
+    for k in indicadores:
+        estado=estado_nutricional(valores.get(k),reglas[k])
+        estados.append(estado)
+        if stats is not None and estado in ("Vacío","No reconocido"):
+            stats["Anomalía nutricional · "+k+" · "+estado]+=1
+    if "Sí" in estados:
+        return "Sí"
+    if "No" in estados and all(s in ("No","No aplica","Vacío") for s in estados):
+        return "No"
+    return "No determinable"
 
 def convertir(report,record,rules,stats):
     r,v,raw=record
     modes=list(dict.fromkeys(raw))
     age=meses(v.get(BASE[5]))
     day=fecha(v.get(BASE[6]),report.wb.epoch)
-    condition=condicion_nutricional(report.ind,v,rules)
+    condition=condicion_nutricional(report.ind,v,rules,stats)
     for k in BASE+report.ind:
         if k not in v: stats["Faltante · "+k]+=1
     stats["Edad sin interpretar"]+=age is None

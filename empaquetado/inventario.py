@@ -34,7 +34,7 @@ for n in ('PySide6-Essentials','shiboken6','openpyxl','et-xmlfile','lxml','defus
             shutil.copyfile(d.locate_file(f),target/f.name)
 for p in (Path(sys.base_prefix)/'LICENSE.txt',Path(sys.base_prefix)/'LICENSE'):
     if p.is_file():shutil.copyfile(p,lic/'Python-LICENSE.txt');break
-manifest={'version':'1.0.1','exe_sha256':sha(exe),'modelo_sha256':sha(inside/'asociaciones.json'),
+manifest={'version':'1.0.3','exe_sha256':sha(exe),'modelo_sha256':sha(inside/'asociaciones.json'),
           'reglas_sha256':sha(inside/'reglas.json'),'bytes_distribucion_sin_manifest':sum(p.stat().st_size for p in dist.rglob('*') if p.is_file() and p.name!='manifest.json'),
           'entorno_build':{d.metadata['Name']:d.version for d in md.distributions() if d.metadata['Name']},
           'archivos':{str(p.relative_to(dist)).replace('\\','/'):sha(p) for p in sorted(dist.rglob('*')) if p.is_file() and p.name!='manifest.json'},

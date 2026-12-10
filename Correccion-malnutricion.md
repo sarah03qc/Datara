@@ -1,5 +1,7 @@
 # Datara — Corrección de condición de malnutrición (candidato 1.0.1)
 
+> Documento histórico de 1.0.1, sustituido por la decisión definitiva de 1.0.3 en [Correccion-definitiva-malnutricion.md](Correccion-definitiva-malnutricion.md). No usar las categorías pendientes históricas como reglas vigentes.
+
 ## Causa y alcance
 
 La configuración 1.0.0 contenía exclusivamente `Normal → No` en los cuatro indicadores. El OR en `transformar.py` ya daba precedencia a Sí, pero ninguna categoría positiva estaba configurada. Se aplica el criterio funcional confirmado por el usuario (reunión Alina Gamboa Segura y Martín Solís, aprox. 15:10, no se ha consultado aquí la transcripción original). No se añaden equivalencias clínicas no autorizadas.

@@ -33,7 +33,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'La auditoría del candidato falló; no distribuir.' }
     $exe = Join-Path $destino 'Datara.exe'
     $version = (Get-Item -LiteralPath $exe).VersionInfo
-    if ($version.ProductName -ne 'Datara' -or $version.ProductVersion -ne '1.0.1') { throw 'Metadatos de versión incorrectos.' }
+    if ($version.ProductName -ne 'Datara' -or $version.ProductVersion -ne '1.0.3') { throw 'Metadatos de versión incorrectos.' }
     Get-AuthenticodeSignature -LiteralPath $exe | Select-Object Status,StatusMessage
     $version | Select-Object ProductName,ProductVersion,FileDescription,FileVersion
     & (Join-Path $root 'verificar-portable.ps1') -Carpeta $destino

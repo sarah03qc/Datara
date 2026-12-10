@@ -46,11 +46,11 @@ La extensión vertical de Oficina Local define el bloque. La lectura valida las 
 
 **Control de calidad** contiene Control y Valor. Resume totales, faltantes, reglas, resultados de clasificación y las diferencias entre entrada y salida. Las modalidades de entrada incluyen repeticiones.
 
-## Reglas pendientes de validación
+## Reglas definitivas de clasificación (1.0.3)
 
-El archivo `reglas.json` configura equivalencias exactas por indicador. Se adoptó una base conservadora: únicamente Normal figura como negativo. Ninguna categoría positiva específica fue aprobada en el encargo. Una categoría sin equivalencia queda indeterminada. Un Sí explícito en cualquier indicador aplicable prevalece; para obtener No se requieren negativos en todos los aplicables. El control del libro incluye las equivalencias empleadas. Para aplicar otra tabla validada use `--reglas "reglas-validadas.json"`.
+El archivo `reglas.json` configura las categorías reconocidas por indicador. Se incluyen las condiciones válidas por déficit y exceso, incluyendo Peso Alto (Peso para Edad), Alto y Muy Alto (Talla para Edad). Cualquier positivo reconocido prevalece (Sí). Si todos los indicadores pertinentes son No Aplica o vacíos, el resultado es No determinable; con al menos un Normal y los demás normales, vacíos o no aplicables, resulta No. Los valores vacíos equivalen a No Aplica solo en la agregación: se conservan las etiquetas originales y sus controles de datos faltantes. Las categorías ajenas al dominio no son diagnósticos; sin positivo reconocido quedan No determinable y se contabilizan por separado en Control de calidad. La doble carga no constituye una nueva categoría ni un cálculo adicional.
 
-Quedan pendientes el catálogo positivo por indicador, Peso Alto, Alto, Muy Alto, No Aplica y la caracterización de doble carga. Los conteos de la columna derivada deben interpretarse con la configuración que acompaña al archivo.
+Los conteos de la columna derivada son mutuamente excluyentes; No determinable no se suma a Sí ni No. El control del libro registra las equivalencias utilizadas. Para aplicar una tabla alternativa validada use `--reglas "reglas-validadas.json"`.
 
 ## Clasificación opcional de nombres · Sprint 2.1 cerrado
 
@@ -87,4 +87,4 @@ La interfaz de escritorio PySide6 utiliza el motor existente, con selección o a
 
 Desde PowerShell, ` .\compilar.ps1 -InstalarDependencias` prepara y compila la distribución `onedir`. Consulte [Empaquetado Windows](Empaquetado-Windows.md) para dependencias fijadas, auditoría, licencias y validación pendiente antes de distribuir.
 
-La corrección nutricional candidata 1.0.1 y su verificación nacional pendiente se documentan en [Corrección de malnutrición](Correccion-malnutricion.md). La distribución anterior no contiene las reglas corregidas.
+La decisión definitiva del 10/12/2026, aclaración posterior y versión 1.0.3 se documentan en [Corrección definitiva de malnutrición](Correccion-definitiva-malnutricion.md). La corrección previa 1.0.1 se conserva como [historial](Correccion-malnutricion.md).
