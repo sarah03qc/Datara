@@ -30,7 +30,7 @@ for n in ('PySide6-Essentials','shiboken6','openpyxl','et-xmlfile','lxml','defus
     d=md.distribution(n);target=lic/n;target.mkdir(exist_ok=True)
     (target/'METADATA.txt').write_text(d.read_text('METADATA') or '',encoding='utf8')
     for f in d.files or []:
-        if f.name.lower().startswith(('license','copying','notice','authors','copyright')) and d.locate_file(f).is_file():
+        if f.name.lower().startswith(('license','licence','copying','notice','authors','copyright')) and d.locate_file(f).is_file():
             shutil.copyfile(d.locate_file(f),target/f.name)
 for p in (Path(sys.base_prefix)/'LICENSE.txt',Path(sys.base_prefix)/'LICENSE'):
     if p.is_file():shutil.copyfile(p,lic/'Python-LICENSE.txt');break

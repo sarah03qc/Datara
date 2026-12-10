@@ -32,3 +32,15 @@ Excels originales/
 excels_modificados/
 Excels modificados/
 Resultados QA/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.venv-*/
+formacion/maestro.csv
+formacion/evaluacion.csv
+formacion/riesgo-cobertura.png
+Datara 1.0.3 - Entrega/
+*.pfx
+*.p12

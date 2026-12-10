@@ -1,25 +1,25 @@
-"""Evalúa las tres versiones sobre las mismas particiones y genera un candidato separado."""
+"""Evalúa y reproduce la política definitiva sin modificar el modelo activo."""
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 import csv
 import hashlib
 import json
 from pathlib import Path
-from time import perf_counter
 
-from nombres import MODELO, probabilidad, umbral_efectivo, clasificador
-from .preparar import maestro, Registro
+from nombres import MODELO, probabilidad, umbral_efectivo
+from .preparar import Registro
 from .entrenar import ajustar, particion
-from .fuentes import FUENTES
+from .fuentes import FUENTES, ORIGINALES
+from .preparar_masivos import corpus
 
-BASE = Path(__file__).parent/"artefactos"/"sprint-2-1"
-SALIDA = BASE.parent/"sprint-2-1-ajustado"
+SALIDA = Path(__file__).parent/"artefactos"/"reproduccion-final"
+ZONAS = {"MX","UY","AR","PR","US"}
 LATAM = {"MX","UY","AR","PR"}
 METRICAS = ("cobertura","abstencion","exactitud","Brier","ECE")
 
 
-def cargar():
-    with (BASE/"maestro-ampliado.csv").open(encoding="utf-8-sig") as f:
+def cargar(ruta):
+    with ruta.open(encoding="utf-8-sig") as f:
         return [Registro(r["nombre"],r["fuente"],int(r["periodo"]),int(r["M"]),
                          int(r["F"]),int(r["cota M"]),int(r["cota F"])) for r in csv.DictReader(f)]
 
@@ -114,99 +114,46 @@ def medir(modelo, prueba, writer, ensayo, version, conocidos_comunes, politica="
     return resultados
 
 
-def integrar(modelo, salida):
-    """Ejecuta los dos libros de desarrollo con el candidato explícito."""
-    from datara import ejecutar
-    from .comprobar import comparar
-    import psutil
-    from threading import Event, Thread
-    resultado={}
-    for grupo,total in (("mayores",42237),("menores",79702)):
-        origen=Path("privado")/(grupo+"-desarrollo.xlsx")
-        destino=salida/(grupo+"-evaluado.xlsx")
-        proceso=psutil.Process()
-        inicial=proceso.memory_info().rss
-        pico=[inicial]
-        terminar=Event()
-        def muestrear():
-            while not terminar.wait(.1):
-                pico[0]=max(pico[0],proceso.memory_info().rss)
-        monitor=Thread(target=muestrear)
-        monitor.start()
-        inicio=perf_counter()
-        try:
-            ejecutar("procesar",origen,destino,sexo_estimado=True,modelo=modelo)
-            tiempo=perf_counter()-inicio
-        finally:
-            terminar.set()
-            monitor.join()
-        comparar(Path("privado")/(grupo+"-limpio.xlsx"),destino,total)
-        resultado[grupo]={"registros":total,"segundos":tiempo,
-                          "RSS_inicial_MiB":inicial/2**20,
-                          "RSS_pico_muestreado_MiB":pico[0]/2**20}
-    return resultado
-
-
-def ejecutar(salida):
-    filas=cargar()
-    anteriores=maestro()
-    pesos={s:FUENTES[s].peso for s in FUENTES}
-    hashes={}
-    for p in (MODELO,BASE/"asociaciones-candidato.json"):
-        with p.open("rb") as f:
-            hashes[p.name]=hashlib.file_digest(f,"sha256").hexdigest()
+def ejecutar(salida, originales, maestro_preparado=None):
+    if maestro_preparado is not None:
+        filas=cargar(maestro_preparado)
+    else:
+        faltantes=[s for s in sorted(ZONAS) if not (originales/FUENTES[s].archivo).is_file()]
+        if faltantes: raise ValueError("Originales necesarios ausentes: "+", ".join(faltantes))
+        filas, fuentes=corpus(originales, excluir=("ES",))
+        if set(fuentes)!=ZONAS: raise ValueError("Corpus incompleto.")
+    if {r.fuente for r in filas}!=ZONAS: raise ValueError("El corpus requiere las cinco fuentes aprobadas.")
+    pesos={s:FUENTES[s].peso for s in ZONAS}
+    huella=hashlib.sha256(MODELO.read_bytes()).hexdigest()
     salida.mkdir(parents=True,exist_ok=False)
-    auditoria={}
-    with (salida/"comparacion-final.csv").open("w",encoding="utf-8-sig",newline="") as f:
+    with (salida/"evaluacion.csv").open("w",encoding="utf-8-sig",newline="") as f:
         writer=csv.DictWriter(f,fieldnames=["escenario","version","politica","grupo","total","aceptados","puntuadas",*METRICAS])
         writer.writeheader()
         for ensayo,train,test in escenarios(filas):
             prueba=[r for r in filas if test(r)]
-            conocidos={r.nombre for r in filas if train(r)}
-            for version,origen,config,final in (("2",anteriores,None,False),
-                    ("2.1",filas,pesos,False),("ajustado",filas,pesos,True)):
-                print(ensayo,version,flush=True)
-                modelo=ajustar([r for r in origen if train(r)],config,final)
-                medir(modelo,prueba,writer,ensayo,version,conocidos)
-                if final:
-                    medir(modelo,prueba,writer,ensayo,version,conocidos,"80 uniforme")
-                    auditoria[ensayo]={"umbral_respaldo":modelo["umbral_respaldo"],
-                                       "seleccion":modelo["seleccion"],"pesos":modelo["auditoria"]}
-                f.flush()
-    print("Ajuste final",flush=True)
+            entrenamiento=[r for r in filas if train(r)]
+            modelo=ajustar(entrenamiento,pesos,True)
+            medir(modelo,prueba,writer,ensayo,"final",{r.nombre for r in entrenamiento})
+            f.flush()
     final=ajustar(filas,pesos,True)
-    ruta=salida/"asociaciones-ajustado.json"
+    ruta=salida/"asociaciones-candidato.json"
     ruta.write_text(json.dumps(final,separators=(",",":"),ensure_ascii=False),encoding="utf8")
-    # Diagnóstico del diccionario completo. Jamás se usa como métrica de prueba.
-    cuentas=defaultdict(lambda:[0,0])
-    for r in filas:
-        cuentas[r.nombre][0]+=r.m
-        cuentas[r.nombre][1]+=r.f
-    ambiguos={n for n,(m,f) in cuentas.items() if min(m,f)/(m+f)>=.15}
-    assert all(final["diccionario"][n]==.5 for n in ambiguos)
-    anterior=json.loads((BASE/"asociaciones-candidato.json").read_text(encoding="utf8"))
-    corregidos=sum(max(anterior["diccionario"][n],1-anterior["diccionario"][n])>=.8 for n in ambiguos)
-    resumen={"nombres":len(final["diccionario"]),"bytes":ruta.stat().st_size,
-             "ambiguos_globales":len(ambiguos),"ambiguos_corregidos":corregidos,
-             "ambiguos_aceptados":0,"umbral_diccionario":.8,"umbral_respaldo":final["umbral_respaldo"],
-             "seleccion":final["seleccion"],"pesos":final["auditoria"],"ensayos":auditoria}
+    resumen={"filas":len(filas),"nombres":len(final["diccionario"]),
+             "sha256":hashlib.sha256(ruta.read_bytes()).hexdigest(),
+             "umbral_diccionario":.8,"umbral_respaldo":final["umbral_respaldo"],
+             "seleccion":final["seleccion"],"pesos":final["auditoria"]}
     (salida/"resumen.json").write_text(json.dumps(resumen,ensure_ascii=False,indent=2),encoding="utf8")
-    for p in (MODELO,BASE/"asociaciones-candidato.json"):
-        with p.open("rb") as f: assert hashlib.file_digest(f,"sha256").hexdigest()==hashes[p.name]
-    # Libera el corpus antes de medir la integración.
-    del filas, cuentas, anterior
-    import gc
-    gc.collect()
-    # La integración usa el mismo intérprete y mantiene el bloqueo de red.
-    resumen["integracion"]=integrar(ruta,salida)
-    (salida/"resumen.json").write_text(json.dumps(resumen,ensure_ascii=False,indent=2),encoding="utf8")
+    assert hashlib.sha256(MODELO.read_bytes()).hexdigest()==huella
     print(json.dumps(resumen,ensure_ascii=False),flush=True)
 
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--salida",type=Path,default=SALIDA)
-    ejecutar(cli.parse_args().salida)
+    cli.add_argument("--originales",type=Path,default=ORIGINALES)
+    cli.add_argument("--corpus",type=Path,help="Maestro agregado preparado con las cinco fuentes")
+    args=cli.parse_args()
+    ejecutar(args.salida,args.originales,args.corpus)
 
 
 if __name__=="__main__":

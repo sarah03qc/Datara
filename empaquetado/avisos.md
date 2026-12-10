@@ -1,4 +1,4 @@
-# Datara 1.0.1 — avisos de terceros (candidato de distribución)
+# Datara 1.0.3 — avisos de terceros (uso local individual)
 
 Datara no afirma titularidad institucional, firma digital ni certificación UTIC.
 
@@ -15,7 +15,7 @@ Datara no afirma titularidad institucional, firma digital ni certificación UTIC
 | defusedxml 0.7.1 | PSFL |
 | PyInstaller 6.22.3 | GPL con excepción para distribuir aplicaciones generadas; revisar bootloader y avisos |
 
-Los textos presentes en el entorno de build se copian en `Licencias/` por el script. Los metadatos no sustituyen los textos completos. Si faltan textos o fuentes correspondientes, el paquete es únicamente un candidato interno; **no distribuir hasta revisión y cumplimiento**. Para LGPL, conservar bibliotecas compartidas reemplazables, avisos y derechos de modificación/reemplazo y proporcionar el código fuente correspondiente de las versiones redistribuidas conforme a las condiciones aplicables. No asumir una licencia comercial. Revisar también los componentes Qt de terceros y el runtime de Microsoft que efectivamente se incluya.
+Los textos presentes en el entorno de build se copian en `Licencias/` por el script. Los metadatos no sustituyen los textos completos. El cierre para uso local individual no acredita autorización de redistribución a terceros. Antes de redistribuir, completar obligaciones de licencias y fuentes correspondientes. Para LGPL, conservar bibliotecas compartidas reemplazables, avisos y derechos de modificación/reemplazo y proporcionar el código fuente correspondiente de las versiones redistribuidas conforme a las condiciones aplicables. No asumir una licencia comercial. Revisar también los componentes Qt de terceros y el runtime de Microsoft que efectivamente se incluya.
 
 Referencias oficiales: https://doc.qt.io/qt-6/licensing.html ; https://doc.qt.io/qtforpython-6/licenses.html ; https://doc.qt.io/qtforpython-6/overviews/qtdoc-lgpl.html ; https://pyinstaller.org/en/stable/license.html ; https://docs.python.org/3/license.html .
 
@@ -28,4 +28,8 @@ El artefacto `asociaciones.json` es una elaboración estadística agregada, con 
 - RENAPER Argentina: Nombres propios frecuentes por año, sexo y provincia, CC BY 4.0. https://www.datos.gob.ar/dataset/renaper-nombres-propios-argentina
 - Social Security Administration, Estados Unidos y Puerto Rico: datos agregados de nombres de solicitudes de tarjetas, obra federal de dominio público según documentación del proyecto. https://www.ssa.gov/oact/babynames/ y https://www.ssa.gov/oact/babynames/territory/
 
-CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Atribuciones y transformaciones detalladas en Sprint-2-1.md y Cierre-sprint-2-1.md del repositorio. No implica aval de las fuentes. La asociación estadística no determina el sexo o género real y no está validada específicamente en población costarricense. No se redistribuyen archivos de entrenamiento.
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Atribuciones y transformaciones detalladas en documentacion/Trazabilidad y reproducción del modelo.md. No implica aval de las fuentes. La asociación estadística no determina el sexo o género real y no está validada específicamente en población costarricense. No se redistribuyen archivos de entrenamiento.
+
+## Textos adicionales y procedencia
+
+Se incorporan los textos LICENCE de las ruedas instaladas de openpyxl y et-xmlfile, así como el texto general GPL v3 disponible localmente. LGPL v3: https://www.gnu.org/licenses/lgpl-3.0.html ; fuentes Qt: https://download.qt.io/archive/qt/ ; fuentes PySide/Shiboken: https://code.qt.io/cgit/pyside/pyside-setup.git/ . Estos enlaces no sustituyen una oferta o entrega válida del código correspondiente; no se acredita el cumplimiento integral para redistribución.

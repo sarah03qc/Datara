@@ -12,9 +12,6 @@ def bloquear(evento, argumentos):
 if __name__ == "__main__":
     sys.addaudithook(bloquear)
     if "--final" in sys.argv:
-        sys.argv.remove("--final")
-        from .ajuste_final import main
-    else:
-        from .ampliar import main
-
+        sys.argv.remove("--final")  # Compatibilidad con el comando documentado.
+    from .ajuste_final import main
     main()
